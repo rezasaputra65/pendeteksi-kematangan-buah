@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Kematangan Buah - 2 Tabel Jawaban</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #4a5568;
+        }
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .btn-primary { background-color: #10b981; color: white; width: 100%; margin-top: 10px; }
+        .btn-primary:hover { background-color: #059669; }
+        .btn-secondary { background-color: #3b82f6; color: white; }
+        .btn-secondary:hover { background-color: #2563eb; }
+        .btn-danger { background-color: #ef4444; color: white; }
+        .btn-danger:hover { background-color: #dc2626; }
+        
+        button:disabled {
+            background-color: #cbd5e1 !important;
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+        
+        .camera-box {
+            display: none;
+            position: relative;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        video {
+            width: 100%;
+            display: block;
+            transform: scaleX(-1);
+        }
+        #preview {
+            max-width: 100%;
+            max-height: 250px;
+            margin-top: 15px;
+            display: none;
+            border-radius: 8px;
+            border: 2px dashed #cbd5e1;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        #loading {
+            display: none;
+            text-align: center;
+            font-weight: bold;
+            color: #3b82f6;
+            margin: 20px 0;
+        }
+        
+        /* SEKTOR DUA TABEL */
+        .tables-wrapper {
+            margin-top: 30px;
+            display: none;
+        }
+        .table-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .table-section h3 {
+            margin-top: 0;
+            color: #1e293b;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 8px;
+        }
+
+        /* Desain Tabel Kustom Jalur Program */
+        .program-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        .program-table th {
+            background-color: #334155;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        .program-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        /* Desain Tambahan untuk Tabel bawaan Gemini */
+        #geminiTableArea table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        #geminiTableArea th {
+            background-color: #047857;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        #geminiTableArea td {
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .badge-mentah { background-color: #fef3c7; color: #d97706; }
+        .badge-matang { background-color: #d1fae5; color: #059669; }
+        .badge-terlalu { background-color: #fee2e2; color: #dc2626; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Pakar Analisis Kematangan Buah</h1>
+    
+    <div class="form-group">
+        <label for="apiKey">Gemini API Key:</label>
+        <input type="text" id="apiKey" placeholder="Masukkan AI Studio API Key Anda...">
+    </div>
+
+    <div class="form-group">
+        <label>Ambil atau Pilih Foto Buah:</label>
+        <div class="btn-group">
+            <button type="button" class="btn-secondary" id="startCamBtn" onclick="openCamera()">Buka Kamera Live</button>
+            <button type="button" class="btn-danger" id="stopCamBtn" onclick="closeCamera()" style="display:none;">Tutup Kamera</button>
+        </div>
+        
+        <div class="camera-box" id="cameraBox">
+            <video id="video" autoplay playsinline></video>
+            <button type="button" class="btn-secondary" onclick="capturePhoto()" style="position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%);">Ambil Foto 📸</button>
+        </div>
+
+        <input type="file" id="imageInput" accept="image/*">
+        <img id="preview" style="display:none;" alt="Pratinjau">
+    </div>
+
+    <button id="analyzeBtn" class="btn-primary" onclick="analyzeFruit()">Mulai Analisis Kematangan</button>
+
+    <div id="loading">Memproses gambar dan menyusun 2 tabel jawaban...</div>
+    
+    <div class="tables-wrapper" id="tablesWrapper">
+        
+        <div class="table-section">
+            <h3>Tabel 1: Output Format HTML Langsung dari Gemini AI</h3>
+            <div id="geminiTableArea"></div>
+        </div>
+
+        <div class="table-section">
+            <h3>Tabel 2: Output yang Ditangkap & Diproses oleh Program</h3>
+            <table class="program-table">
+                <thead>
+                    <tr>
+                        <th>Kategori</th>
+                        <th>Tingkat Keyakinan</th>
+                        <th>Ciri Visual</th>
+                        <th>Rekomendasi Tindakan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="progKategori"></td>
+                        <td id="progKeyakinan" style="font-weight: bold;"></td>
+                        <td id="progCiri"></td>
+                        <td id="progRekomendasi"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+    const imageInput = document.getElementById('imageInput');
+    const preview = document.getElementById('preview');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const loading = document.getElementById('loading');
+    const tablesWrapper = document.getElementById('tablesWrapper');
+    
+    const video = document.getElementById('video');
+    const cameraBox = document.getElementById('cameraBox');
+    const startCamBtn = document.getElementById('startCamBtn');
+    const stopCamBtn = document.getElementById('stopCamBtn');
+    const canvas = document.getElementById('canvas');
+
+    let streamInstance = null;
+    let base64ImageString = null;
+    let imageMimeType = "image/jpeg";
+
+    imageInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            closeCamera();
+            imageMimeType = file.type;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                base64ImageString = e.target.result.split(',')[1];
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    async function openCamera() {
+        preview.style.display = 'none';
+        imageInput.value = '';
+        try {
+            streamInstance = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+            video.srcObject = streamInstance;
+            cameraBox.style.display = 'block';
+            startCamBtn.style.display = 'none';
+            stopCamBtn.style.display = 'inline-block';
+        } catch (err) {
+            alert("Gagal mengakses kamera.");
+        }
+    }
+
+    function closeCamera() {
+        if (streamInstance) { streamInstance.getTracks().forEach(track => track.stop()); }
+        cameraBox.style.display = 'none';
+        startCamBtn.style.display = 'inline-block';
+        stopCamBtn.style.display = 'none';
+    }
+
+    function capturePhoto() {
+        if (!streamInstance) return;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        context.translate(canvas.width, 0);
+        context.scale(-1, 1);
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg');
+        base64ImageString = dataUrl.split(',')[1];
+        imageMimeType = "image/jpeg";
+        preview.src = dataUrl;
+        preview.style.display = 'block';
+        closeCamera();
+    }
+
+    async function analyzeFruit() {
+        const apiKey = document.getElementById('apiKey').value.trim();
+        if (!apiKey) { alert('Masukkan API Key!'); return; }
+        if (!base64ImageString) { alert('Pilih atau ambil foto buah dulu!'); return; }
+
+        analyzeBtn.disabled = true;
+        loading.style.display = 'block';
+        tablesWrapper.style.display = 'none';
+
+        try {
+            // PROMPT DIRANCANG UNTUK MENGHASILKAN DUA FORMAT SEKALIGUS DALAM SATU JAWABAN JSON
+            const systemPrompt = `Kamu adalah sistem pakar analisis kematangan buah berbasis citra visual. Analisis gambar buah berdasarkan WARNA, TEKSTUR, dan BENTUK.
+Klasifikasikan ke dalam kategori: MENTAH, MATANG, atau TERLALU MATANG.
+
+Berikan output murni berbentuk JSON objek tanpa bungkus markdown dengan struktur wajib seperti berikut:
+{
+  "tabel_gemini_html": "Buat struktur tabel <table> lengkap dengan <th> dan <td> yang berisi analisis data Anda. Header kolom wajib: Kategori | Tingkat Keyakinan (%) | Ciri visual | Rekomendasi",
+  "data_program": {
+    "kategori": "MENTAH atau MATANG atau TERLALU MATANG",
+    "keyakinan": "angka persen",
+    "ciri_visual": "Warna: ..., Tekstur: ..., Bentuk: ...",
+    "rekomendasi": "rekomendasi tindakan Anda"
+  }
+}`;
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+            
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [
+                        {
+                            parts: [
+                                { text: systemPrompt + "\n\nAnalisis gambar ini." },
+                                { inlineData: { data: base64ImageString, mimeType: imageMimeType } }
+                            ]
+                        }
+                    ]
+                })
+            });
+
+            const data = await response.json();
+            
+            if (data.candidates && data.candidates[0].content.parts[0].text) {
+                let textResponse = data.candidates[0].content.parts[0].text;
+                textResponse = textResponse.replace(/```json/g, '').replace(/```/g, '').trim();
+                
+                const masterData = JSON.parse(textResponse);
+                
+                // 1. ISI TABEL JAWABAN MURNI DARI GEMINI (TABEL 1)
+                document.getElementById('geminiTableArea').innerHTML = masterData.tabel_gemini_html;
+                
+                // 2. ISI TABEL STRUKTUR PROGRAM (TABEL 2)
+                const pData = masterData.data_program;
+                const kat = pData.kategori.toUpperCase();
+                let badgeClass = "badge-matang";
+                if(kat.includes("MENTAH")) badgeClass = "badge-mentah";
+                if(kat.includes("TERLALU")) badgeClass = "badge-terlalu";
+
+                document.getElementById('progKategori').innerHTML = `<span class="badge ${badgeClass}">${pData.kategori}</span>`;
+                document.getElementById('progKeyakinan').innerText = pData.keyakinan;
+                document.getElementById('progCiri').innerText = pData.ciri_visual;
+                document.getElementById('progRekomendasi').innerText = pData.rekomendasi;
+                
+                // Tampilkan pembungkus kedua tabel
+                tablesWrapper.style.display = 'block';
+            } else {
+                alert('Gagal memproses struktur respon dari AI.');
+            }
+
+        } catch (error) {
+            console.error(error);
+            alert('Gagal mendeteksi. Pastikan format respon AI dan API Key sesuai.');
+        } finally {
+            analyzeBtn.disabled = false;
+            loading.style.display = 'none';
+        }
+    }
+</script>
+
+</body>
+</html>
